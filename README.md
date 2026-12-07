@@ -1,0 +1,2 @@
+# Learn-Python-by-Building-Games-Build-six-playable-projects-with-Pygame-and-OOP
+Learn Python by Building Games: Build six playable projects with Pygame and OOP while learning to code alongside Claude AI: This book is for complete beginners, students, and aspiring game developers who want to learn Python by making games they can play and share. For learners who know some Python but struggle to turn syntax into working programs.
