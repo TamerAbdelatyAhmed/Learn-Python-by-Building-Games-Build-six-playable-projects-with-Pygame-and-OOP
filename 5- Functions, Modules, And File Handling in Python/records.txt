@@ -1,0 +1,7 @@
+One of Python's greatest strengths is that you almost never have to build everything from absolute
+scratch. A module is simply a reusable chunk of Python code — written by you, by your teammates, or by
+the broader Python community — that you can plug straight into your own program. Well-known examples
+include pandas, NumPy, Matplotlib, and random.
+
+Before you can use anything defined in a module, you need to import it — Python's way of saying
+"bring that code into scope so I can use it here."New line of text

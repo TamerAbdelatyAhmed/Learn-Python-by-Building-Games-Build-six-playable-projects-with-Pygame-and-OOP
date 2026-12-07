@@ -1,0 +1,61 @@
+I'm building a small original text-adventure game in Python called Lumen Halls. It needs: connected rooms the player can move between with typed commands, an inventory system, at least one locked door requiring a specific item to open, and a win condition in a final room. Before writing any code, propose a data structure for the rooms and their connections, and explain the trade-offs versus at least one alternative.
+
+Thought for 18s
+
+Good instinct to nail the data model before writing game logic — this is the decision that will make or break how painlessly you add rooms 20-40 later.
+
+Proposed structure: ID-keyed dict of Room objects (a dataclass)
+
+Represent the map as a graph where rooms reference each other by string ID, not by direct object reference, stored in one lookup dict.
+
+python
+from dataclasses import dataclass, field
+
+@dataclass
+class Room:
+    id: str
+    name: str
+    description: str
+    exits: dict[str, str]              # direction -> room_id
+    items: list[str] = field(default_factory=list)
+    locked_exits: dict[str, str] = field(default_factory=dict)  # direction -> required_item_id
+    visited: bool = False
+
+WORLD: dict[str, Room] = {
+    "hall": Room("hall", "Entrance Hall", "Dust motes hang in the light.",
+                 exits={"north": "library"}),
+    "library": Room("library", "Library", "Shelves stretch into the dark.",
+                 exits={"south": "hall", "east": "vault"},
+                 locked_exits={"east": "brass_key"}),
+    "vault": Room("vault", "Sealed Vault", "This is where it ends.",
+                 exits={"west": "library"}),
+}
+
+Movement becomes: look up player.location in WORLD, check room.exits[direction], check room.locked_exits.get(direction) against inventory, then update player.location to the target ID.
+
+Why IDs instead of direct object references
+
+You could instead let exits point straight at Room objects (exits={"north": library_room}). That's a "true" graph — no lookup indirection at move-time — but it creates two real problems for this project:
+
+Construction order. Room A's exits need Room B to already exist, and B's exits need A. With direct references you either build rooms in a careful order and patch them afterward, or use a two-pass construction step. With string IDs, forward references are just strings — "vault" can be written before the Room named "vault" even exists in the file.
+Serialization. The moment you want to save/load a game, print the map for debugging, or eventually load room content from a JSON/YAML file instead of hardcoding it in Python, an ID-based dict is already halfway to that format. A web of live object references isn't JSON-serializable without a custom encoder, and printing one for debugging gets messy fast (circular refs).
+
+The one thing you give up is a tiny bit of runtime speed (a dict lookup instead of direct attribute access) and you must remember to always route movement through WORLD[some_id]. For a text adventure of any reasonable size, that cost is negligible next to the flexibility gained.
+
+Why a dataclass instead of plain nested dicts
+
+The alternative "just use dicts all the way down" — {"hall": {"name": ..., "exits": {...}}} with no Room class — is genuinely simpler to write, and arguably even more trivially serializable. But it costs you:
+
+No defaults — every room needs an explicit "items": [] even when empty, or you're littering .get(key, []) everywhere.
+Typos in keys ("discription") fail silently at access time instead of at creation time.
+No natural place to hang behavior later (e.g. a room.describe() method that also lists visible items).
+
+A dataclass gets you attribute access (room.exits instead of room["exits"]), sensible defaults via field(default_factory=...), and it's still one dataclasses.asdict() call away from JSON if you want save files later.
+
+Locked doors: one more design choice worth flagging
+
+I put locked_exits as a one-way attribute on each room (library→vault requires brass_key, but the return trip vault→library is free). That matches most adventure-game logic — you unlock a door once, walk through, and thereafter you're welcome to leave. If you'd rather model it as a single shared Door object that both rooms reference, unlocking it from either side would unlock both directions permanently — better for puzzles where the door itself is a persistent object with state (e.g. "the vault door is now open" as its own fact), but it's more plumbing than you likely need for a first version.
+
+I'd suggest starting with the per-exit locked_exits dict above — it's the smallest structure that satisfies your requirement (at least one locked door gated by a specific inventory item), and it composes cleanly with a plain list[str] inventory on the player object.
+
+Want me to move forward and build out the full game (movement loop, inventory commands, the locked door check, and the win condition in the final room) on top of this structure?
