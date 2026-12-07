@@ -14,11 +14,11 @@ Knowing Python syntax is only the beginning. Turning it into a working game mean
 This book is for complete beginners, students, and aspiring game developers who want to learn Python by making games they can play and share. It also suits learners who know some Python but struggle to turn syntax into working programs or make sense of object-oriented programming. No programming or game development experience is required. You will need a computer, an internet connection, and a willingness to experiment with code.
 
 # What you will learn
-Apply Python data structures to game rules and player state.
-Validate player input with control flow and exception handling.
-Organize reusable game logic with functions and modules.
-Model game objects with classes, inheritance, and properties.
-Build responsive Pygame loops for input, movement, and collisions.
-Create arcade feedback with scoring, animation, and sound.
-Implement save and load functionality for a text adventure.
-Use Claude AI to plan architecture and investigate reproducible bugs.
+- Apply Python data structures to game rules and player state.
+- Validate player input with control flow and exception handling.
+- Organize reusable game logic with functions and modules.
+- Model game objects with classes, inheritance, and properties.
+- Build responsive Pygame loops for input, movement, and collisions.
+- Create arcade feedback with scoring, animation, and sound.
+- Implement save and load functionality for a text adventure.
+- Use Claude AI to plan architecture and investigate reproducible bugs.
